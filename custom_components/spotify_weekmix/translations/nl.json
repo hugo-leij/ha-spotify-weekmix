@@ -33,7 +33,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Spotify weekmix",
+        "title": "weekmix",
         "menu_options": {
           "players": "Spelers & planning",
           "day_select": "Een dag instellen",

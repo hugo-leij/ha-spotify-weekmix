@@ -1,4 +1,4 @@
-"""Spotify weekmix: de motor.
+"""weekmix: de motor.
 
 Bouwt per weekdag een verse, lange playlist (~18 uur) zonder dubbele nummers,
 met een geheugen zodat dezelfde dag niet elke week dezelfde nummers krijgt.
@@ -24,7 +24,7 @@ from typing import Callable
 from spotipy import Spotify
 from spotipy.exceptions import SpotifyException
 
-ENGINE_VERSION = "2026-11-16"
+ENGINE_VERSION = "2026-12-12"
 
 # Verhoog dit als de covers opnieuw ontworpen zijn: dan worden ze één keer
 # opnieuw op elke playlist gezet. Daarna blijft een cover met rust (ook als de
@@ -34,7 +34,7 @@ COVERS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "covers")
 
 WEEKDAYS = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"]
 
-HISTORY_KEEP_DAYS = 180
+HISTORY_KEEP_DAYS = 90
 
 # Schriften die uit zoekresultaten en de persoonlijke poel kunnen worden geweerd
 # (titel + alle artiesten). Instelbaar via settings["block_scripts"]; standaard

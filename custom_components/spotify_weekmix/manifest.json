@@ -1,6 +1,6 @@
 {
   "domain": "spotify_weekmix",
-  "name": "Spotify weekmix",
+  "name": "weekmix",
   "codeowners": [
     "@hugo-leij"
   ],
@@ -15,5 +15,5 @@
   "requirements": [
     "spotipy==2.26.0"
   ],
-  "version": "0.4.2"
+  "version": "0.5.0"
 }

@@ -1,4 +1,4 @@
-"""Constanten voor Spotify weekmix."""
+"""Constanten voor weekmix."""
 
 DOMAIN = "spotify_weekmix"
 

@@ -229,7 +229,7 @@ class MixOptionsFlow(OptionsFlow):
             vol.Required("target_hours", default=g["target_hours"]): _num(1, 24, 0.5, "h"),
             vol.Required("max_per_artist", default=g["max_per_artist"]): _num(1, 50),
             vol.Required("artist_gap", default=g["artist_gap"]): _num(0, 200),
-            vol.Required("rest_days", default=g["rest_days"]): _num(0, 180, 1, "d"),
+            vol.Required("rest_days", default=g["rest_days"]): _num(0, 90, 1, "d"),
             vol.Required("seed_weeks", default=g["seed_weeks"]): _num(1, 12),
             vol.Required("unique_titles", default=g["unique_titles"]): sel.BooleanSelector(),
             vol.Required("covers", default=g.get("covers", True)): sel.BooleanSelector(),

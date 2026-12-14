@@ -89,11 +89,11 @@ async def test_setup_creates_entities(hass, entry, built):
     states = {s.entity_id for s in hass.states.async_all()}
     for day in ("monday", "wednesday", "sunday"):
         assert any(e.startswith("sensor.") and e.endswith("_" + day) for e in states), day
-    assert {"button.spotify_weekmix_saints_rebuild_today",
-            "button.spotify_weekmix_saints_never_this_artist_again",
-            "button.spotify_weekmix_saints_never_this_track_again",
-            "switch.spotify_weekmix_saints_automatic_daily_refresh",
-            "sensor.spotify_weekmix_saints_status"} <= states, sorted(states)
+    assert {"button.weekmix_saints_rebuild_today",
+            "button.weekmix_saints_never_this_artist_again",
+            "button.weekmix_saints_never_this_track_again",
+            "switch.weekmix_saints_automatic_daily_refresh",
+            "sensor.weekmix_saints_status"} <= states, sorted(states)
     assert not any("maandag" in e or "nooit" in e for e in states)
     assert any(e.startswith("switch.") for e in states)
     # standaardinstellingen geladen, automatisch verversen staat standaard UIT
@@ -193,6 +193,19 @@ async def test_settings_persist_across_reload(hass, entry, removed):
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert "Blijf Weg" in entry.runtime_data.settings["block_artists"]
+
+
+async def test_remove_entry_deletes_storage(hass, entry, removed, hass_storage):
+    # Spotify Developer Terms V.8: Spotify-data wissen na loskoppelen.
+    await setup(hass, entry)
+    await hass.services.async_call(DOMAIN, "block_artist", {"artist": "Blijf Weg"}, blocking=True, return_response=True)
+    await hass.async_block_till_done()
+    key = f"{DOMAIN}.{entry.entry_id}"
+    await entry.runtime_data.async_save()
+    assert key in hass_storage
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    assert key not in hass_storage
 
 
 async def test_auto_refresh_switch_schedules_daily_run(hass, entry, built, freezer):
@@ -365,7 +378,7 @@ def _play(hass, entity, tid, title, artist, state="playing"):
 
 
 def _recent(hass):
-    st = hass.states.get("sensor.spotify_weekmix_saints_recently_played")
+    st = hass.states.get("sensor.weekmix_saints_recently_played")
     return st, st.attributes.get("tracks", [])
 
 
@@ -456,7 +469,7 @@ async def test_background_removal_error_shows_on_status(hass, entry):
     with patch.object(MixEngine, "remove_from_lists", boom):
         await hass.services.async_call(DOMAIN, "block_artist", {"artist": "X"}, blocking=True, return_response=True)
         await hass.async_block_till_done(wait_background_tasks=True)
-    st = hass.states.get("sensor.spotify_weekmix_saints_status")
+    st = hass.states.get("sensor.weekmix_saints_status")
     assert st.state == "error" and "Spotify stuk" in st.attributes["last_error"]
 
 

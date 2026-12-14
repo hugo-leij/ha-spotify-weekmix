@@ -26,15 +26,27 @@ Committing and pushing are different: those still need to be asked for.
 
 ## Name
 
-Public name **Spotify weekmix** — *weekmix* is always written in lowercase in
-text (user's preference, 2026-11-16; the images may use capitals) — domain `spotify_weekmix` (renamed from the
+Public name **weekmix** — always lowercase in text (user's preference,
+2026-11-16; the images may use capitals). Until 0.5.0 (2026-12-12) it was
+"Spotify weekmix"; the name was dropped from the manifest, `hacs.json`, the
+config-flow title and the **device name** because Spotify's Developer Policy
+(VI.2, in force 2027-01-07) says an app name must not begin with "Spot" or
+contain Spotify's marks. Use "weekmix" or "weekmix for Home Assistant", never
+"Spotify weekmix" or "weekmix for Spotify" in user-facing names. The
+**technical** identifiers deliberately keep `spotify`: domain `spotify_weekmix`
+(changing it would orphan every install), the storage key, the repo name.
+Consequence of the device rename: entity IDs are built from the device name, so
+*new* installs get `sensor.weekmix_<account>_…`; existing installs keep
+`sensor.spotify_weekmix_<account>_…` (the entity registry never renames). The
+user's own house install still has the old IDs — keep that in mind when writing
+dashboard YAML for it. Domain `spotify_weekmix` (renamed from the
 working name "Spotify Dagmix"/`spotify_mix` on 2026-11-15, before any install,
 so no migration exists or is needed). Repo: `hugo-leij/ha-spotify-weekmix`;
 README badges, `manifest.json` URLs and the my.home-assistant links use that
 name — update them all if the repo is ever renamed.
 Entities use `translation_key`s (en + nl in `translations/`); HA always builds
 entity IDs from the **English** translation, so IDs are English
-(`sensor.spotify_weekmix_<account>_monday`, `button.…_rebuild_today`) while a
+(`sensor.weekmix_<account>_monday`, `button.…_rebuild_today`) while a
 Dutch UI shows "Maandag" / "Ververs lijst van vandaag". Service `day` values are
 English (`today`, `all`, `monday`…); the Dutch values (`vandaag`, `alle`,
 `maandag`…) are accepted as aliases. Service responses and sensor attributes
@@ -51,6 +63,18 @@ on purpose: clean history, public-ready. HACS can only install public repos.
 Releases: tag `vX.Y.Z` matching `manifest.json` `version` so HACS shows
 versions. `.github/workflows/` runs hassfest, the HACS action
 (`ignore: brands` — there is no icon in home-assistant/brands) and pytest.
+
+**Maintenance (since 0.5.0).** Both workflows also run every Monday (validate
+04:00, tests 05:00 UTC); the tests install the *newest*
+`pytest-homeassistant-custom-component`, so a red Monday run means a new HA
+release broke something — fix it and release a patch. Dependabot
+(`.github/dependabot.yml`) opens a monthly PR for GitHub Actions versions.
+`spotipy` is pinned in `manifest.json` (Dependabot can't see that file): bump
+it by hand when a new spotipy is out, after the tests pass. The user asked
+(2026-12-12) for releases "now and then so it looks actively supported"; the
+recommended approach is to release when there is a real change (HA fix, spotipy
+bump, feature) rather than empty version bumps — HACS users get an update
+notification for every release.
 
 ## What this project does
 
@@ -136,7 +160,7 @@ For a given weekday and date:
    5. if still short: same, ignoring `max_per_artist`.
    A day is never left short to satisfy a preference.
 5. **History** — every chosen track is recorded with today's date; entries older
-   than 180 days are pruned.
+   than 90 days (`HISTORY_KEEP_DAYS`) are pruned.
 6. **Order** — `spread_order()` (see "Ordering" below).
 7. **Write** — remove all current items, add the new ones (100 per request).
    Skipped with `dry_run`. Returns a `DayResult` (tracks, hours, artists,
@@ -280,7 +304,7 @@ applies to the personal pool (it used to be search-only). Words and scripts are
 tested on the title plus **all** artist names (it used to be the first artist
 only, so a guest artist slipped through).
 
-Still hardcoded, deliberately: `HISTORY_KEEP_DAYS` (180), search depth cap
+Still hardcoded, deliberately: `HISTORY_KEEP_DAYS` (90, was 180 until 0.5.0 — see the Developer Terms section; `rest_days` is capped at 90 in the options flow to match), search depth cap
 (offset+limit ≤ 1000 is Spotify's limit), the top-tracks time range rotating
 per weekday, the date-seeded RNG, `COVER_VERSION`, and the design choices "seeds
 bypass all filters except block_tracks" and "sources skip the popularity floor".
@@ -686,6 +710,44 @@ Dry-run (`build_day(..., dry_run=True)`, CLI `--dry-run`, service
 `rebuild` with `dry_run: true`) runs everything except writes (also skips
 `ensure_target`/`playlist_change_details`) and does not persist history. Use it
 to measure before committing a tuning change.
+
+## Spotify Developer Terms & Policy of 2027-01-07 (Personal tier)
+
+On 2026-12-08 Spotify announced three tiers (Personal / Business / Partner) and
+new Terms and Policy, binding for existing developers from **2027-01-07**.
+Development Mode apps became **Personal** (owner Premium, owner + 5 users).
+Nothing to apply for; Business needs a verified company. What it changed here
+(0.5.0, 2026-12-12):
+
+- **Name** — see the Name section (Policy VI.2, Terms IV.2.3.2, IX.7).
+- **Storing Spotify content** — Terms IV.3.1 forbids storing Spotify Content
+  "indefinitely" or building databases of it. The play history (track id/song
+  key → date) is the closest thing weekmix has: it was cut from 180 to **90
+  days**, which still covers `rest_days` 28 with room. Do not grow it again, and
+  do not start caching track metadata/genres on disk.
+- **Delete on disconnect** — Terms V.8 (delete within 5 days). Before 0.5.0
+  removing the integration left `.storage/spotify_weekmix.<entry_id>` behind;
+  `async_remove_entry` now deletes it (`test_remove_entry_deletes_storage`).
+- **AI-assisted development (Terms IV.4)** — you may feed Spotify's
+  *documentation and API descriptions* to an AI coding tool, but **not other
+  Spotify Content**: playlists, track lists, search results, the user's top /
+  recently-played data. Practically, for an AI assistant working on this repo:
+  **do not run `test_live.py`, `daily_playlists.py --dry-run` or ad-hoc
+  measuring scripts against the real account and read their output** — that is
+  exactly the kind of measurement described under "Tuning a day by measuring"
+  and "How to find the next batch". Let the user run those and summarise, or
+  work against `FakeSpotify` / synthetic data. The 2026-11 measurements in this
+  file predate the rule. Also note `defaults.json` contains 442 seed track IDs:
+  editing code around it is fine, but don't dump/inspect its contents en masse.
+- Not acted on, for the record: Terms V.11/V.12 want an end-user agreement and
+  privacy policy for distributed apps; unclear for a self-hosted integration
+  where every user brings their own client ID (README has a short "Your data"
+  section). Policy III.3 forbids voice control of Spotify — don't add Assist
+  intents. Policy III.1 forbids alarm functionality without approval — don't
+  market it as a wake-up alarm.
+- December changelog (Personal reference): `GET /tracks` and `GET /artists`
+  batch are listed again, and "Get Playlist Items" for other users' public
+  playlists was declared readable after all. Not verified against a new app.
 
 ## Spotify Development Mode restrictions (Feb/Mar 2026) — this app is grandfathered
 

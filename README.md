@@ -1,6 +1,6 @@
 <p align="center"><img src="custom_components/spotify_weekmix/brand/logo@2x.png" alt="weekmix" height="96"></p>
 
-# Spotify weekmix for Home Assistant
+# weekmix for Home Assistant
 
 [![HACS Custom][hacs-badge]][hacs]
 [![GitHub Release][release-badge]][releases]
@@ -9,7 +9,7 @@
 [![Home Assistant][ha-badge]][ha]
 [![License][license-badge]](LICENSE)
 
-**Seven fresh Spotify playlists, one for every day of the week — each about 18
+**A Home Assistant integration for Spotify: seven fresh playlists, one for every day of the week — each about 18
 hours long, no song twice in a day, and not the same songs every week.**
 
 Built for whole-house audio (Sonos or any other `media_player`) that plays all
@@ -18,7 +18,7 @@ set for that day, from playlists, searches and hand-picked tracks — and it
 remembers what played recently, so Wednesday doesn't sound like last Wednesday.
 
 [![Open your Home Assistant instance and open this repository in HACS.][my-hacs-badge]][my-hacs]
-[![Open your Home Assistant instance and start setting up Spotify weekmix.][my-flow-badge]][my-flow]
+[![Open your Home Assistant instance and start setting up weekmix.][my-flow-badge]][my-flow]
 
 ---
 
@@ -72,12 +72,15 @@ and recently played tracks, and individual tracks you pick.
 - A Spotify app from the [Spotify developer dashboard](https://developer.spotify.com/dashboard).
 
 > [!IMPORTANT]
-> **Spotify's 2026 Development Mode rules.** Apps created after 11 February 2026
-> need a **Premium** owner, allow **max. 5 users**, and get a reduced API (no
-> track popularity, no batch lookups, max. 10 search results per request, and
-> only playlists you own or collaborate on are readable). weekmix still works
-> on such an app, but without the popularity filter and without *source
-> playlists*, and slower. **If you already have an older Spotify app, reuse it.**
+> **Spotify's Personal tier.** Since December 2026 hobby apps are in Spotify's
+> *Personal* tier (formerly Development Mode): the owner needs **Premium** and
+> an app allows **max. 5 users** besides the owner. Apps created after
+> 11 February 2026 got a reduced API (no track popularity, max. 10 search
+> results per request; batch lookups and reading other people's playlists
+> were restricted too, but Spotify's December 2026 changelog lists those as
+> available again). weekmix works on such an app, but without the popularity
+> filter and possibly slower. **If you already have an older Spotify app,
+> reuse it.**
 
 ## Installation
 
@@ -86,7 +89,7 @@ and recently played tracks, and individual tracks you pick.
 1. Click the *Open in HACS* button above, or in HACS go to **⋮ → Custom
    repositories** and add `https://github.com/hugo-leij/ha-spotify-weekmix` as type
    **Integration**.
-2. Download **Spotify weekmix** and restart Home Assistant.
+2. Download **weekmix** and restart Home Assistant.
 
 ### Manual
 
@@ -101,7 +104,7 @@ and restart Home Assistant.
    https://my.home-assistant.io/redirect/oauth
    ```
 2. In Home Assistant: **Settings → Devices & services → Add integration →
-   Spotify weekmix** (or use the *start setup* button above).
+   weekmix** (or use the *start setup* button above).
 3. Enter the app's **Client ID** and **Client Secret**, then log in with the
    house account and click *Agree*.
 4. Open the integration's **Configure** menu, pick your players under
@@ -124,7 +127,7 @@ All settings live under the integration's **Configure** menu.
 | **Players & schedule** | Players (the first one is used by the block buttons), daily refresh on/off and time, turn shuffle off after refreshing, skip after blocking |
 | **Configure a day** | Target playlist, description, source playlists, search terms, seed tracks, no tracks before year, max. rap tracks, seed rotation — and *Rebuild this day's playlist now* to apply the change immediately |
 | **Blocklists** | Scripts to block, blocked artists, blocked tracks, exceptions to the genre filter, blocked genres, blocked words, genres counted as rap — one per line |
-| **General** | Length per day (18 h), max. per artist (4), artist gap (20), track rest (28 days), seed rotation (2 weeks), no duplicate titles, cover per day, minimum popularity (25), own top/recent tracks per day (40), search depth (19 pages), market (NL), playlist name |
+| **General** | Length per day (18 h), max. per artist (4), artist gap (20), track rest (28 days, max. 90), seed rotation (2 weeks), no duplicate titles, cover per day, minimum popularity (25), own top/recent tracks per day (40), search depth (19 pages), market (NL), playlist name |
 
 **Choosing search terms.** Bare words like *focus* or *morning* pull in yoga,
 lo-fi and background music. Use Spotify's genre filter, e.g. `happy genre:pop`,
@@ -170,17 +173,19 @@ cover. Turn covers off under *General* if you prefer your own images.
 
 Entity IDs are always English; names follow your Home Assistant language
 (English and Dutch included). `<account>` is the Spotify display name, e.g.
-`sensor.spotify_weekmix_saints_monday`.
+`sensor.weekmix_saints_monday`. Installs from before 0.5.0 (when the device
+was still called *Spotify weekmix*) keep their `…spotify_weekmix_<account>_…`
+IDs; nothing is renamed on update.
 
 | Entity | Description |
 |---|---|
-| `button.spotify_weekmix_<account>_rebuild_today` | Rebuild today's playlist now |
-| `button.spotify_weekmix_<account>_never_this_artist_again` | Block the artist playing on the first player |
-| `button.spotify_weekmix_<account>_never_this_track_again` | Block the track playing on the first player |
-| `switch.spotify_weekmix_<account>_automatic_daily_refresh` | Daily automatic refresh |
-| `sensor.spotify_weekmix_<account>_monday` … `_sunday` | Time of the last refresh; attributes `tracks`, `hours`, `artists`, `seeds_used`, `repeats`, `playlist_uri`, `playlist_url`, … |
-| `sensor.spotify_weekmix_<account>_recently_played` | Last track played (`artist – title`); attribute `tracks`: the last 10, newest first |
-| `sensor.spotify_weekmix_<account>_status` | `ok`, `running` or `error`; attributes `last_error`, `version`, `blocked_artists`, `tracks_in_history`, … |
+| `button.weekmix_<account>_rebuild_today` | Rebuild today's playlist now |
+| `button.weekmix_<account>_never_this_artist_again` | Block the artist playing on the first player |
+| `button.weekmix_<account>_never_this_track_again` | Block the track playing on the first player |
+| `switch.weekmix_<account>_automatic_daily_refresh` | Daily automatic refresh |
+| `sensor.weekmix_<account>_monday` … `_sunday` | Time of the last refresh; attributes `tracks`, `hours`, `artists`, `seeds_used`, `repeats`, `playlist_uri`, `playlist_url`, … |
+| `sensor.weekmix_<account>_recently_played` | Last track played (`artist – title`); attribute `tracks`: the last 10, newest first |
+| `sensor.weekmix_<account>_status` | `ok`, `running` or `error`; attributes `last_error`, `version`, `blocked_artists`, `tracks_in_history`, … |
 
 ## Services
 
@@ -224,13 +229,13 @@ automation:
         data:
           media_content_type: playlist
           media_content_id: >-
-            {{ state_attr('sensor.spotify_weekmix_saints_' ~ ['monday','tuesday','wednesday',
+            {{ state_attr('sensor.weekmix_saints_' ~ ['monday','tuesday','wednesday',
                'thursday','friday','saturday','sunday'][now().weekday()], 'playlist_uri') }}
 ```
 
 ## Recently played
 
-`sensor.spotify_weekmix_<account>_recently_played` follows the players selected
+`sensor.weekmix_<account>_recently_played` follows the players selected
 under *Players & schedule*: every new Spotify track that starts playing is added
 at the top (radio/TV and grouped speakers playing the same track are ignored).
 It reads the players' state in Home Assistant and survives restarts. The album
@@ -264,7 +269,7 @@ script:
       what: { selector: { select: { options: [track, artist] } } }
     sequence:
       - variables:
-          item: "{{ state_attr('sensor.spotify_weekmix_saints_recently_played', 'tracks')[index | int] }}"
+          item: "{{ state_attr('sensor.weekmix_saints_recently_played', 'tracks')[index | int] }}"
       - if: "{{ what == 'artist' }}"
         then:
           - action: spotify_weekmix.block_artist
@@ -278,7 +283,7 @@ script:
 type: markdown
 title: Recently played
 content: >
-  {% for t in state_attr('sensor.spotify_weekmix_saints_recently_played', 'tracks') or [] %}
+  {% for t in state_attr('sensor.weekmix_saints_recently_played', 'tracks') or [] %}
   {{ loop.index0 }}. {{ '~~' if t.blocked or t.artist_blocked }}**{{ t.title }}** – {{ t.artist }}{{ '~~' if t.blocked or t.artist_blocked }}
   {% endfor %}
 ```
@@ -288,6 +293,14 @@ Add buttons (e.g. a *Button* card with `tap_action: perform-action`,
 or use a custom card such as Mushroom or button-card for a list with a button
 per row.
 
+## Your data
+
+weekmix keeps its settings and a play history (track IDs and the date they
+were last put in a playlist) in Home Assistant's own storage
+(`.storage/spotify_weekmix.<entry_id>`). Nothing is sent anywhere except to
+Spotify itself. History older than **90 days** is pruned on every refresh, and
+removing the integration deletes the file.
+
 ## Troubleshooting
 
 | Symptom | Cause / fix |
@@ -295,7 +308,7 @@ per row.
 | Same songs every week | Check the day sensor's `date`: is the daily refresh on? If the date is current but `repeats` is high, the day doesn't have enough material — add search terms or a source playlist. |
 | Shuffle doesn't feel random | Spotify shuffle is on. Pick your players under *Players & schedule*; weekmix turns it off after each refresh. |
 | `INVALID_CLIENT: Invalid redirect URI` | Add `https://my.home-assistant.io/redirect/oauth` to the app's Redirect URIs. |
-| `403 – user not registered` | Add the account under *User Management* in the Spotify app (Development Mode). |
+| `403 – user not registered` | Add the account under *User Management* in the Spotify app (Personal tier: max. 5 users). |
 | `404` on a source playlist | It's a Spotify-owned playlist (`37i9dQ…`); those can't be read. Use a regular playlist, search terms or seeds. |
 | A blocked artist comes back | Is the track a *seed*? Seeds bypass the artist and genre filters; *Never this track again* removes it from the seeds. |
 | "Re-authenticate" after updating | Version 0.2.0 needs one extra Spotify permission for covers. Log in again with the same account. |
@@ -332,7 +345,7 @@ harness, and `tests/test_live.py` does a dry run against the real API when
 
 ## License
 
-[MIT](LICENSE). Not affiliated with or endorsed by Spotify.
+[MIT](LICENSE). weekmix is an independent project, not affiliated with, sponsored or endorsed by Spotify. Spotify is a trademark of Spotify AB.
 
 [hacs]: https://github.com/hacs/integration
 [hacs-badge]: https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge

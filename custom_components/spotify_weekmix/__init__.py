@@ -1,4 +1,4 @@
-"""Spotify weekmix: elke dag een verse, lange playlist zonder dubbele nummers."""
+"""weekmix: elke dag een verse, lange playlist zonder dubbele nummers."""
 
 from __future__ import annotations
 
@@ -19,10 +19,11 @@ from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError, 
 from homeassistant.helpers import config_entry_oauth2_flow
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_track_time_change
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
 
 from . import engine
-from .const import CONF_AUTO_REFRESH, CONF_REFRESH_TIME, DAY_FROM_KEY, DAY_KEYS, DOMAIN
+from .const import CONF_AUTO_REFRESH, CONF_REFRESH_TIME, DAY_FROM_KEY, DAY_KEYS, DOMAIN, STORAGE_VERSION
 from .manager import MixManager
 
 _LOGGER = logging.getLogger(__name__)
@@ -44,7 +45,7 @@ def _manager(hass: HomeAssistant, call: ServiceCall) -> MixManager:
     if wanted:
         entries = [e for e in entries if e.entry_id == wanted]
     if not entries:
-        raise ServiceValidationError("Spotify weekmix is not set up or not loaded.")
+        raise ServiceValidationError("weekmix is not set up or not loaded.")
     if len(entries) > 1 and not wanted:
         raise ServiceValidationError("Multiple accounts configured: pass config_entry_id.")
     return entries[0].runtime_data
@@ -133,7 +134,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SpotifyMixConfigEntry) -
                 _LOGGER.error("Daily refresh failed: %s", err)
 
         mgr._unsub_time = async_track_time_change(hass, _run, hour=h, minute=m, second=s)
-        _LOGGER.info("Spotify weekmix: daily refresh at %02d:%02d:%02d", h, m, s)
+        _LOGGER.info("weekmix: daily refresh at %02d:%02d:%02d", h, m, s)
 
     @callback
     def _reconfigure() -> None:                 # na het opslaan van instellingen
@@ -151,3 +152,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: SpotifyMixConfigEntry) -
 
 async def async_unload_entry(hass: HomeAssistant, entry: SpotifyMixConfigEntry) -> bool:
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Integratie verwijderd: ook de opgeslagen instellingen en speelgeschiedenis weg.
+
+    Spotify's Developer Terms (V.8) vragen Spotify-data binnen 5 dagen na het
+    loskoppelen te wissen; zonder dit bleef .storage/spotify_weekmix.<id> staan.
+    """
+    await Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}").async_remove()
