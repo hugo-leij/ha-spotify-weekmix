@@ -24,6 +24,28 @@ do not report the change as done until the docs match it.
 
 Committing and pushing are different: those still need to be asked for.
 
+## Workflow: pull request first, then release
+
+Same flow as the user's other integrations (remeha_home, ha-tesla-fleet-extras),
+since 2026-12-16:
+
+1. Start each topic on its own branch from an up-to-date `main`, e.g.
+   `feature/<topic>`, `fix/<topic>` or `docs/<topic>`.
+2. Build the change with tests. A fix needs a test that fails on the code before
+   the fix. Update `README.md` and this file in the same branch (see above).
+3. The user tests the change in their own Home Assistant, next to Claude's tests.
+4. Push the branch and open the pull request **only when the user says so**.
+5. The user reviews and merges the pull request. When asked, give an English text
+   for the "Extended description" of the merge commit.
+6. The user publishes the release in the GitHub UI. When asked, give the steps and
+   English release notes, and check the release afterwards.
+
+Never push to `main`, merge or publish a release without the user's go-ahead.
+`main` has a ruleset ("Protect main"): no deletion or force push, changes through a
+pull request (0 approvals), and the checks `Hassfest`, `HACS` and `pytest` must
+pass. Repository admins (the user) can bypass it; only when the user asks.
+Commits and pull requests carry no Claude attribution (no `Co-Authored-By: Claude`).
+
 ## Name
 
 Public name **weekmix** — always lowercase in text (user's preference,
@@ -61,7 +83,9 @@ This repo was started fresh on 2026-11-15 from the private development repo
 script, the AppDaemon app, the house-specific Dutch README). It was a new repo
 on purpose: clean history, public-ready. HACS can only install public repos.
 Releases: tag `vX.Y.Z` matching `manifest.json` `version` so HACS shows
-versions. `.github/workflows/` runs hassfest, the HACS action
+versions. There is no release workflow: the version bump in `manifest.json` goes
+in the pull request, and after the merge the user publishes the release with that
+tag on the latest `main`. `.github/workflows/` runs hassfest, the HACS action
 (`ignore: brands` — there is no icon in home-assistant/brands) and pytest.
 
 **Maintenance (since 0.5.0).** Both workflows also run every Monday (validate
