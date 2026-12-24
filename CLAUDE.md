@@ -323,7 +323,7 @@ next build honours the blocklist anyway.
 Everything that *filters* is now a setting. 0.3.0 moved the last one: the
 non-Latin-script filter (`_FOREIGN_SCRIPT`) became `settings["block_scripts"]`
 (keys of `engine.SCRIPTS`: chinese, japanese, korean, cyrillic, arabic, hebrew,
-greek, thai, indic; default all), a multi-select in *Blocklists*. It now also
+greek, thai, indic, turkish; default all), a multi-select in *Blocklists*. It now also
 applies to the personal pool (it used to be search-only). Words and scripts are
 tested on the title plus **all** artist names (it used to be the first artist
 only, so a guest artist slipped through).
@@ -340,6 +340,25 @@ Kabouter Plop, Samson & Gert, Nijntje, Studio 100, "Liedjes voor kinderen" all
 have `children's music`; CoComelon, Super Simple Songs, Pinkfong also `lullaby`
 (measured 2026-11-16). Both genres were added to `block_genres`. ("Yaëlle" from
 the earlier note could not be re-found by name search.)
+
+**Turkish letters (0.5.1, 2026-12-23).** The user reported "quite a lot of
+Turkish music" on a woensdag, even though `turkish` has been in `block_genres`
+since the start. Turkish is written in Latin script, so the script filter saw
+nothing, and the genre filter is blind to artists with no genre tags (about half
+the library, see the rap-cap notes). No live data was read for this, because of
+Terms IV.4. Instead, `SCRIPTS["turkish"]` matches `ğ Ğ ı İ`, letters that
+(almost) only Turkish and Azerbaijani use. **Deliberately not** `ş`/`ç`:
+Romanian and Albanian use them, and so does French ("Ça plane pour moi");
+Romanian dance pop such as INNA plays on vrijdag.
+Known gap: a Turkish title without ğ/ı/İ (Tarkan's "Kuzu Kuzu") by an
+untagged artist still gets through; block it by artist. Pushed to existing
+installs via `DEFAULT_ADDITIONS[3]` (`block_scripts: ["turkish"]`, once; a user
+who unticks it keeps it off). Test harness trap found at the same time: the
+newest `habluetooth` (10.x) no longer has `util.recover_adapter`, which the HA
+2026.10 harness patches, so every test errors (CI red since the Monday run of
+2026-12-21). The tests workflow now pins `"habluetooth<10"`; locally run
+`uv pip install "habluetooth<10"`. Drop the pin once a harness release patches
+the new location.
 
 **Default additions for existing installs** (`manager.DEFAULT_ADDITIONS`):
 `merge_defaults` never touches existing lists, so new default *items* would
@@ -408,7 +427,7 @@ NAS container there is no compiler, so HA 2026.2 (needs `lru-dict` built from
 source on 3.13) fails — use **Python 3.14** with the latest harness (HA 2026.10.x):
 ```bash
 uv venv -p 3.14 /tmp/hatest && VIRTUAL_ENV=/tmp/hatest uv pip install pytest-homeassistant-custom-component spotipy
-/tmp/hatest/bin/python -m pytest -q                       # 86 tests
+/tmp/hatest/bin/python -m pytest -q                       # 111 tests
 SPOTIFY_LIVE_CACHE=<fresh .cache copy> /tmp/hatest/bin/python -m pytest tests/test_live.py -s   # real Spotify, dry-run
 ```
 `test_live.py` must undo the harness' network block (DNS + `socket.connect`) for
