@@ -351,12 +351,25 @@ def test_existing_install_gets_new_default_list_items_once():
     old["block_genres"] = [g for g in old["block_genres"] if g not in ("children's music", "lullaby")] + ["eigen genre"]
     merged = merge_defaults(old, defaults)
     assert "children's music" in merged["block_genres"] and "eigen genre" in merged["block_genres"]
-    assert merged["block_scripts"] and merged["defaults_version"] == 2
+    assert merged["block_scripts"] and merged["defaults_version"] == 3
     # gebruiker haalt het weer weg -> komt niet terug bij een volgende start
     merged["block_genres"].remove("lullaby")
     again = merge_defaults(merged, defaults)
     assert "lullaby" not in again["block_genres"]
     assert again["block_genres"].count("children's music") == 1
+
+
+def test_existing_install_gets_turkish_script_once():
+    from custom_components.spotify_weekmix.manager import load_defaults, merge_defaults
+    defaults = load_defaults()
+    old = __import__("copy").deepcopy(defaults)
+    old["defaults_version"] = 2
+    old["block_scripts"] = ["chinese", "cyrillic"]                   # eigen keuze blijft
+    merged = merge_defaults(old, defaults)
+    assert merged["block_scripts"] == ["chinese", "cyrillic", "turkish"]
+    assert merged["defaults_version"] == 3
+    merged["block_scripts"].remove("turkish")                        # weer uitgezet
+    assert "turkish" not in merge_defaults(merged, defaults)["block_scripts"]
 
 
 async def test_blocklists_form_saves_scripts(hass, entry):

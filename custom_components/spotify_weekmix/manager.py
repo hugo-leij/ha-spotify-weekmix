@@ -49,6 +49,7 @@ def load_defaults() -> dict:
 # tenzij het in een nieuwere versie opnieuw wordt toegevoegd).
 DEFAULT_ADDITIONS: dict[int, dict[str, list[str]]] = {
     2: {"block_genres": ["children's music", "lullaby"]},
+    3: {"block_scripts": ["turkish"]},
 }
 
 

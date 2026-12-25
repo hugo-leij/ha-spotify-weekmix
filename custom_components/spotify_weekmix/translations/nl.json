@@ -156,7 +156,8 @@
         "hebrew": "Hebreeuws",
         "greek": "Grieks",
         "thai": "Thais",
-        "indic": "Indiase schriften (Hindi, Tamil, …)"
+        "indic": "Indiase schriften (Hindi, Tamil, …)",
+        "turkish": "Turkse letters (ğ, ı, İ)"
       }
     }
   },

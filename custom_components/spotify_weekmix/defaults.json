@@ -874,7 +874,8 @@
   "hebrew",
   "greek",
   "thai",
-  "indic"
+  "indic",
+  "turkish"
  ],
- "defaults_version": 2
+ "defaults_version": 3
 }
