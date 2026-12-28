@@ -361,6 +361,22 @@ def test_script_filter_is_configurable():
     assert r["uris"] == [jp]
 
 
+def test_turkish_letters_blocked_but_romanian_and_french_not():
+    sp = FakeSpotify()
+    tr1 = sp.add_track("Aşkın Olayım", [sp.find_or_make_artist("Simge", [])])["uri"]        # ı
+    tr2 = sp.add_track("Değmesin", [sp.find_or_make_artist("Zeynep", [])])["uri"]           # ğ
+    tr3 = sp.add_track("Love", [sp.find_or_make_artist("İrem", [])])["uri"]                 # İ in artiest
+    ro = sp.add_track("Şoseaua", [sp.find_or_make_artist("Carla's Dreams", ["pop"])])["uri"]  # Ş: Roemeens
+    fr = sp.add_track("Ça plane pour moi", [sp.find_or_make_artist("Plastic Bertrand", ["pop"])])["uri"]
+    sp.search_results["pop"] = [tr1, tr2, tr3, ro, fr]
+    _, r = build(sp, settings(target_hours=5))
+    assert sorted(r["uris"]) == sorted([ro, fr])
+    s = settings(target_hours=5)
+    s["block_scripts"] = [x for x in engine.SCRIPTS if x != "turkish"]
+    _, r = build(sp, s)
+    assert len(r["uris"]) == 5
+
+
 def test_terms_and_script_checked_on_guest_artists_too():
     sp = FakeSpotify()
     u1 = sp.add_track("Song", [sp.find_or_make_artist("Main", ["pop"]), sp.find_or_make_artist("Yoga Guru")])["uri"]

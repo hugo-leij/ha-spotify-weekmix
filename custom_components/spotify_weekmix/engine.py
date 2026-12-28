@@ -24,7 +24,7 @@ from typing import Callable
 from spotipy import Spotify
 from spotipy.exceptions import SpotifyException
 
-ENGINE_VERSION = "2026-12-12"
+ENGINE_VERSION = "2026-12-23"
 
 # Verhoog dit als de covers opnieuw ontworpen zijn: dan worden ze één keer
 # opnieuw op elke playlist gezet. Daarna blijft een cover met rust (ook als de
@@ -49,6 +49,9 @@ SCRIPTS = {
     "hebrew": "\u0590-\u05ff",
     "greek": "\u0370-\u03ff\u1f80-\u1fff",
     "thai": "\u0e00-\u0e7f",
+    # Turkse letters die (bijna) alleen in het Turks/Azerbeidzjaans voorkomen:
+    # ğ Ğ ı İ. Bewust NIET ş/ç: die staan ook in het Roemeens/Frans/Albanees.
+    "turkish": "\u011e\u011f\u0130\u0131",
     "indic": ("\u0900-\u097f\u0980-\u09ff\u0a00-\u0a7f\u0a80-\u0aff\u0b00-\u0b7f"
               "\u0b80-\u0bff\u0c00-\u0c7f\u0c80-\u0cff\u0d00-\u0d7f"),
 }

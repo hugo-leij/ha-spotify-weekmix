@@ -43,8 +43,8 @@ remembers what played recently, so Wednesday doesn't sound like last Wednesday.
   and the player skips to the next track.
 - **Filters** for blocked artists, tracks, genres and words in titles, a
   popularity floor against royalty-free filler, a per-script filter (Chinese,
-  Japanese, Korean, Cyrillic, Arabic, Hebrew, Greek, Thai, Indian scripts — each
-  can be switched off), a minimum release year and a cap on rap tracks per day.
+  Japanese, Korean, Cyrillic, Arabic, Hebrew, Greek, Thai, Indian scripts and
+  Turkish letters — each can be switched off), a minimum release year and a cap on rap tracks per day.
 - **Everything configurable in the UI**: per day (target playlist, source
   playlists, search terms, seeds, minimum year, rap cap), blocklists, players,
   schedule and general settings.
@@ -141,6 +141,15 @@ matches `latin house`. Prefer specific terms (`lo-fi beats`, `italo disco`).
 Artist names must match exactly; collaborations are caught on any artist.
 Words and scripts are checked against the title and **all** artists of a track,
 so a guest artist counts too. Seeds bypass every filter except *blocked tracks*.
+
+**Turkish** is caught twice: by the genre `turkish` (blocked by default) and,
+since 0.5.1, by the script option *Turkish letters*: a title or artist with
+`ğ`, `ı` or `İ` is skipped. Those letters are (almost) only used in Turkish and
+Azerbaijani; `ş` and `ç` are deliberately not in it, because Romanian and French
+use them too. A Turkish title without any of the three letters still gets
+through when the artist has no genre tags; block that artist by name. Existing
+installs get the option switched on once with the update; switch it off under
+*Blocklists* if you don't want it.
 
 **Children's music** is recognised by its genre: Spotify tags kids' acts
 (Juf Roos, Kinderen voor Kinderen, Dirk Scheele, Nijntje, Studio 100, CoComelon,
